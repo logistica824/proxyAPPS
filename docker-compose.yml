@@ -20,8 +20,7 @@ x-logging: &logging
 
 services:
   traefik:
-    image: traefik/traefik:v3.7.22
-    pull_policy: build
+    image: traefik:v3.7.22
     restart: unless-stopped
     logging: *logging
     ports:
