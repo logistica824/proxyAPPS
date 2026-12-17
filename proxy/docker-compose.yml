@@ -1,0 +1,52 @@
+# Proxy de borde compartido (Traefik): único servicio que publica puertos en el
+# host. Termina TLS con el certificado del PJ y enruta por hostname. Las rutas
+# NO están acá: cada app las declara con labels en su propio compose (ver LEEME.md).
+# Un solo stack para testing y producción.
+#
+# Stack de Portainer desde Git (este repo):
+#   nombre: pj-proxy   compose path: proxy/docker-compose.yml   rama: main
+#   variables: ADMIN_CIDR, TRAEFIK_HOST
+# Requisitos en el host (ver docs/RUNBOOK-MIGRACION.md, Fase 1):
+#   - red "edge" creada (Portainer > Networks > Add network, driver bridge)
+#   - /srv/pj/certs con cert.pem, key.pem y ca.crt (scripts/instalar-wildcard.sh
+#     los arma desde wildcard.pem, wildcard.key, ca_1.crt y ca_2.crt del PJ)
+#     y dashboard.htpasswd (usuarios del dashboard, ver dinamica/dashboard.yml)
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  traefik:
+    build: .
+    image: pj/traefik:v3.7.16
+    pull_policy: build
+    restart: unless-stopped
+    logging: *logging
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      # Lo lee dinamica/middlewares.yml (middleware solo-admin). Rangos separados
+      # por espacio. Cambiarlo = editar la variable en Portainer y "Update the stack".
+      ADMIN_CIDR: ${ADMIN_CIDR:?falta ADMIN_CIDR}
+      # Hostname del dashboard de Traefik (dinamica/dashboard.yml), bajo el wildcard:
+      # p. ej. traefik.justiciacordoba.gob.ar. Necesita su registro DNS hacia la VM.
+      TRAEFIK_HOST: ${TRAEFIK_HOST:?falta TRAEFIK_HOST}
+    volumes:
+      - /srv/pj/certs:/certs:ro
+      # Para leer los labels de los contenedores (provider docker de traefik.yml).
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    healthcheck:
+      test: ["CMD", "traefik", "healthcheck", "--ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - edge
+
+networks:
+  edge:
+    external: true
