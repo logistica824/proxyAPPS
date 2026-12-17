@@ -20,7 +20,7 @@ x-logging: &logging
 
 services:
   traefik:
-    image: traefik:v3.7.16
+    image: traefik:v3.7.22
     pull_policy: build
     restart: unless-stopped
     logging: *logging
