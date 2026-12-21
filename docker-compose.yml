@@ -20,32 +20,32 @@ x-logging: &logging
 
 services:
   traefik:
-    image: traefik:v3.7.22
+    image: traefik:v3.6
     restart: unless-stopped
     logging: *logging
     ports:
       - "80:80"
       - "443:443"
     environment:
-      # Lo lee dinamica/middlewares.yml (middleware solo-admin). Rangos separados
-      # por espacio. Cambiarlo = editar la variable en Portainer y "Update the stack".
       ADMIN_CIDR: ${ADMIN_CIDR:?falta ADMIN_CIDR}
-      # Hostname del dashboard de Traefik (dinamica/dashboard.yml), bajo el wildcard:
-      # p. ej. traefik.justiciacordoba.gob.ar. Necesita su registro DNS hacia la VM.
       TRAEFIK_HOST: ${TRAEFIK_HOST:?falta TRAEFIK_HOST}
-
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.traefik-dashboard.rule=PathPrefix(`/dashboard`) || PathPrefix(`/api`)"
       - "traefik.http.routers.traefik-dashboard.entrypoints=web"
       - "traefik.http.routers.traefik-dashboard.service=api@internal"
+    configs:
+      - source: traefik_config
+        target: /etc/traefik/traefik.yml
     volumes:
-      - /srv/pj/traefik/traefik.yml:/etc/traefik/traefik.yml:ro
-      - /srv/pj/traefik/dinamica:/etc/traefik/dinamica:ro
       - /srv/pj/certs:/certs:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
     networks:
       - edge
+
+configs:
+  traefik_config:
+    file: ./traefik.yml
 
 networks:
   edge:
