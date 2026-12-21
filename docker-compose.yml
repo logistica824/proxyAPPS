@@ -29,7 +29,7 @@ services:
     environment:
       # Lo lee dinamica/middlewares.yml (middleware solo-admin). Rangos separados
       # por espacio. Cambiarlo = editar la variable en Portainer y "Update the stack".
-      ADMIN_CIDR: ${ADMIN_CIDR:?falta ADMIN_CIDR}
+      # ADMIN_CIDR: ${ADMIN_CIDR:?falta ADMIN_CIDR}
       # Hostname del dashboard de Traefik (dinamica/dashboard.yml), bajo el wildcard:
       # p. ej. traefik.justiciacordoba.gob.ar. Necesita su registro DNS hacia la VM.
       TRAEFIK_HOST: ${TRAEFIK_HOST:?falta TRAEFIK_HOST}
