@@ -26,7 +26,6 @@ services:
     ports:
       - "80:80"
       - "443:443"
-      - "8080:8080"
     environment:
       # Lo lee dinamica/middlewares.yml (middleware solo-admin). Rangos separados
       # por espacio. Cambiarlo = editar la variable en Portainer y "Update the stack".
@@ -38,18 +37,13 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.traefik-dashboard.rule=PathPrefix(`/dashboard`) || PathPrefix(`/api`)"
-      - "traefik.http.routers.traefik-dashboard.entrypoints=websecure"
-      - "traefik.http.routers.traefik-dashboard.tls=true"
+      - "traefik.http.routers.traefik-dashboard.entrypoints=web"
       - "traefik.http.routers.traefik-dashboard.service=api@internal"
     volumes:
+      - ./traefik.yml:/etc/traefik/traefik.yml:ro
+      - ./dinamica:/etc/traefik/dinamica:ro
       - /srv/pj/certs:/certs:ro
-      # Para leer los labels de los contenedores (provider docker de traefik.yml).
       - /var/run/docker.sock:/var/run/docker.sock:ro
-    healthcheck:
-      test: ["CMD", "traefik", "healthcheck", "--ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 3
     networks:
       - edge
 
