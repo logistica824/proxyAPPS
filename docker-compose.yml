@@ -20,7 +20,7 @@ x-logging: &logging
 
 services:
   traefik:
-    image: pj/traefik:v3.7.22
+    image: traefik:v3.7.22
     restart: unless-stopped
     logging: *logging
     ports:
