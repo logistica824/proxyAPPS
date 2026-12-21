@@ -30,7 +30,7 @@ services:
     environment:
       # Lo lee dinamica/middlewares.yml (middleware solo-admin). Rangos separados
       # por espacio. Cambiarlo = editar la variable en Portainer y "Update the stack".
-      # ADMIN_CIDR: ${ADMIN_CIDR:?falta ADMIN_CIDR}
+      ADMIN_CIDR: ${ADMIN_CIDR:?falta ADMIN_CIDR}
       # Hostname del dashboard de Traefik (dinamica/dashboard.yml), bajo el wildcard:
       # p. ej. traefik.justiciacordoba.gob.ar. Necesita su registro DNS hacia la VM.
       TRAEFIK_HOST: ${TRAEFIK_HOST:?falta TRAEFIK_HOST}
@@ -45,11 +45,11 @@ services:
       - /srv/pj/certs:/certs:ro
       # Para leer los labels de los contenedores (provider docker de traefik.yml).
       - /var/run/docker.sock:/var/run/docker.sock:ro
-    # healthcheck:
-    #   test: ["CMD", "traefik", "healthcheck", "--ping"]
-    #   interval: 10s
-    #   timeout: 5s
-    #   retries: 3
+    healthcheck:
+      test: ["CMD", "traefik", "healthcheck", "--ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
     networks:
       - edge
 
