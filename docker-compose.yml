@@ -26,6 +26,7 @@ services:
     ports:
       - "80:80"
       - "443:443"
+      - "8080:8080"
     environment:
       ADMIN_CIDR: ${ADMIN_CIDR:?falta ADMIN_CIDR}
       TRAEFIK_HOST: ${TRAEFIK_HOST:?falta TRAEFIK_HOST}
